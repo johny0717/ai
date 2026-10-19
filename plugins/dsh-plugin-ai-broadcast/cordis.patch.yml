@@ -1,0 +1,4 @@
+# dsh-plugin-ai-broadcast — bundle patch layer
+- insert:
+    - id: ai-broadcast
+      name: 'dsh-plugin-ai-broadcast'

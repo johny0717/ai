@@ -1,0 +1,35 @@
+{
+  "name": "dsh-plugin-ai-broadcast",
+  "version": "0.1.0",
+  "description": "把同一个问题广播给多个免费 AI 聊天网页，收集各模型回答（应用内隔离 WebView，不需要 API key）。Broadcast one question to multiple free AI chat websites through the in-app isolated WebView and collect their answers.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "sites.json",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test --test-isolation=none tests/*.test.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "ai",
+    "broadcast",
+    "multi-model"
+  ],
+  "license": "MIT"
+}
