@@ -19,6 +19,10 @@ function makeControlExec(script) {
       if (payload.snapshot === true) {
         return { ok: true, data: { ok: true, nodes: script.nodes ?? [], pageGeneration: 1 } }
       }
+      const expr = String(payload.expr ?? '')
+      // JS 注入 / JS 点击：直接判定成功
+      if (expr.includes('isContentEditable')) return { ok: true, data: { ok: true, value: JSON.stringify({ ok: true }) } }
+      if (expr.includes('.click()')) return { ok: true, data: { ok: true, value: JSON.stringify({ ok: true }) } }
       return { ok: true, data: { ok: true, value: JSON.stringify(script.probe(payload.expr)) } }
     }
     return { ok: true, data: { ok: true } }
@@ -134,3 +138,21 @@ test('renderSummary 汇总成功与失败', () => {
   assert.match(text, /答案 A/)
   assert.match(text, /login-required/)
 })
+
+test('broadcast：给了 inputSelector/sendSelector 时走 JS 注入，无需快照输入框', async () => {
+  const control = makeControlExec({
+    nodes: [],
+    probe: () => ({ text: `${QUESTION}\nJS 注入路径的回答。`, generating: false, login: false, blocked: false }),
+  })
+  const jsSite = { ...SITE, inputSelector: 'textarea', sendSelector: 'button.send' }
+  const { results } = await broadcast({
+    question: QUESTION, sites: [jsSite], controlExec: control.fn, timeoutSec: 5, sleepFn: async () => {},
+  })
+  assert.equal(results[0].status, 'ok')
+  assert.match(results[0].answer, /JS 注入路径/)
+  const typedByJs = control.calls.some((c) => c.op === 'browserJs' && String(c.payload.expr).includes('isContentEditable'))
+  assert.equal(typedByJs, true, '应优先用 JS 注入')
+  const shellTyped = control.calls.some((c) => c.op === 'browserInput' && c.payload.kind === 'text')
+  assert.equal(shellTyped, false, 'JS 注入成功后不应再走壳层输入')
+})
+

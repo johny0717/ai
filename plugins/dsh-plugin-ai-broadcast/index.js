@@ -92,6 +92,21 @@ function defaultProbeExpr(site) {
     + `return JSON.stringify({text:String(body).slice(-24000),generating:gen,login:login,blocked:blocked});})()`
 }
 
+/** 富文本输入框（ProseMirror 等）的 JS 注入：聚焦 + insertText/原生 setter + input 事件。 */
+function jsTypeExpr(selector, text) {
+  const sel = JSON.stringify(selector)
+  const value = JSON.stringify(text)
+  return `(function(){var el=document.querySelector(${sel});if(!el)return JSON.stringify({ok:false,reason:'no-input'});`
+    + `el.focus();var done=false;`
+    + `try{`
+    + `if(el.isContentEditable){var r=document.createRange();r.selectNodeContents(el);var s=window.getSelection();s.removeAllRanges();s.addRange(r);done=document.execCommand('insertText',false,${value});}`
+    + `if(!done&&(el.tagName==='TEXTAREA'||el.tagName==='INPUT')){var proto=el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype;var setter=Object.getOwnPropertyDescriptor(proto,'value').set;setter.call(el,${value});done=true;}`
+    + `}catch(e){}`
+    + `el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));`
+    + `var current=el.isContentEditable?el.innerText:(el.value||'');`
+    + `return JSON.stringify({ok:done||String(current).length>0,value:String(current).slice(0,200)});})()`
+}
+
 /** 页面稳定等待：轮询 loadState。 */
 async function waitForLoad(controlExec, session, tabId, timeoutMs) {
   const started = Date.now()
@@ -222,28 +237,70 @@ export async function broadcast(options) {
       const nodes = Array.isArray(snapshot.nodes) ? snapshot.nodes : []
       const pageGeneration = typeof snapshot.pageGeneration === 'number' ? snapshot.pageGeneration : 0
       const textbox = pickTextbox(nodes, site)
-      if (textbox === undefined) {
+      const inputSelector = typeof site.inputSelector === 'string' && site.inputSelector !== '' ? site.inputSelector : ''
+      if (textbox === undefined && inputSelector === '') {
         result.status = 'no-input'
         result.error = 'textbox-not-found'
         results.push({ ...result, elapsedMs: Date.now() - started })
         continue
       }
 
-      await callOp(controlExec, session, 'browserInput', {
-        kind: 'text', ref: textbox.ref, text: question, replace: true, tabId, pageGeneration,
-      }, 15000)
-      result.typed = true
-
-      const sendButton = pickSendButton(nodes, site)
-      if (sendButton !== undefined) {
+      // 输入：给了 inputSelector 就先走 JS 注入（富文本框 / ProseMirror 更可靠），
+      // 否则走壳层 input；两条都失败才判 input-failed。
+      let typedOk = false
+      if (inputSelector !== '') {
+        try {
+          const typed = await evalPage(controlExec, session, jsTypeExpr(inputSelector, question), 8000)
+          typedOk = typed.ok === true
+        } catch { /* 继续走壳层 */ }
+      }
+      if (!typedOk && textbox !== undefined) {
         try {
           await callOp(controlExec, session, 'browserInput', {
-            kind: 'tap', ref: sendButton.ref, tabId, pageGeneration,
+            kind: 'text', ref: textbox.ref, text: question, replace: true, tabId, pageGeneration,
           }, 15000)
+          typedOk = true
         } catch {
-          await callOp(controlExec, session, 'browserInput', { kind: 'key', key: 'Enter', tabId, pageGeneration }, 10000)
+          if (inputSelector !== '') {
+            try {
+              const typed = await evalPage(controlExec, session, jsTypeExpr(inputSelector, question), 8000)
+              typedOk = typed.ok === true
+            } catch { /* 放弃 */ }
+          }
         }
-      } else {
+      }
+      if (!typedOk) {
+        result.status = 'send-failed'
+        result.error = 'input-failed'
+        results.push({ ...result, elapsedMs: Date.now() - started })
+        continue
+      }
+      result.typed = true
+
+      // 发送：sendSelector（JS 点击）> 快照按钮（tap）> Enter
+      let sent = false
+      const sendSelector = typeof site.sendSelector === 'string' && site.sendSelector !== '' ? site.sendSelector : ''
+      if (sendSelector !== '') {
+        try {
+          const clicked = await evalPage(controlExec, session,
+            `(function(){var el=document.querySelector(${JSON.stringify(sendSelector)});`
+            + `if(el&&!el.disabled){el.click();return JSON.stringify({ok:true});}`
+            + `return JSON.stringify({ok:false,reason:el?'disabled':'no-button'});})()`, 6000)
+          sent = clicked.ok === true
+        } catch { /* 继续退路 */ }
+      }
+      if (!sent) {
+        const sendButton = pickSendButton(nodes, site)
+        if (sendButton !== undefined) {
+          try {
+            await callOp(controlExec, session, 'browserInput', {
+              kind: 'tap', ref: sendButton.ref, tabId, pageGeneration,
+            }, 15000)
+            sent = true
+          } catch { /* 继续退路 */ }
+        }
+      }
+      if (!sent) {
         await callOp(controlExec, session, 'browserInput', { kind: 'key', key: 'Enter', tabId, pageGeneration }, 10000)
       }
 

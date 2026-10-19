@@ -10,7 +10,10 @@
       "region": "intl",
       "loginRequired": false,
       "enabled": true,
-      "sendNames": ["问", "Send"],
+      "sendNames": [
+        "问",
+        "Send"
+      ],
       "notes": "DuckDuckGo 免费匿名聊天，可选多个模型；实测可用（2026-10-19）"
     },
     {
@@ -20,7 +23,10 @@
       "region": "intl",
       "loginRequired": false,
       "enabled": true,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "Hugging Face 官方聊天，100+ 开源模型；高峰排队"
     },
     {
@@ -30,7 +36,11 @@
       "region": "intl",
       "loginRequired": false,
       "enabled": true,
-      "sendNames": ["Send", "发送", "Submit"],
+      "sendNames": [
+        "Send",
+        "发送",
+        "Submit"
+      ],
       "notes": "匿名竞技场对战，可对比两个模型；可能 Turnstile"
     },
     {
@@ -41,10 +51,18 @@
       "loginRequired": false,
       "enabled": true,
       "preActions": [
-        { "selector": "button[aria-label*='关闭'],button[aria-label*='Close']" }
+        {
+          "selector": "button[aria-label*='关闭'],button[aria-label*='Close']"
+        }
       ],
-      "sendNames": ["提交", "Submit", "发送"],
-      "notes": "匿名检索有次数限制；本机 WebView 实测可通过 Cloudflare"
+      "sendNames": [
+        "提交",
+        "Submit",
+        "发送"
+      ],
+      "notes": "匿名检索有次数限制；本机 WebView 可通过 Cloudflare；富文本输入用 JS 注入",
+      "inputSelector": "textarea, [contenteditable='true']",
+      "sendSelector": "button[aria-label='提交'], button[aria-label='Submit']"
     },
     {
       "id": "metaso",
@@ -53,7 +71,11 @@
       "region": "cn",
       "loginRequired": false,
       "enabled": true,
-      "sendNames": ["搜索", "提问", "发送"],
+      "sendNames": [
+        "搜索",
+        "提问",
+        "发送"
+      ],
       "notes": "搜索匿名可用；追问/长文需登录，回答为检索摘要"
     },
     {
@@ -63,7 +85,11 @@
       "region": "intl",
       "loginRequired": false,
       "enabled": true,
-      "sendNames": ["Send", "提交", "发送"],
+      "sendNames": [
+        "Send",
+        "提交",
+        "发送"
+      ],
       "notes": "曾宣称免登录限次；要求可能随地区变化"
     },
     {
@@ -73,7 +99,10 @@
       "region": "intl",
       "loginRequired": false,
       "enabled": true,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "页面即聊天框，登录态未核实"
     },
     {
@@ -83,7 +112,10 @@
       "region": "intl",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "需登录；Cloudflare"
     },
     {
@@ -93,7 +125,10 @@
       "region": "intl",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "需登录；Cloudflare"
     },
     {
@@ -103,7 +138,10 @@
       "region": "intl",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "需 Google 登录"
     },
     {
@@ -113,7 +151,10 @@
       "region": "intl",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "guest 模式已取消，必须登录"
     },
     {
@@ -123,7 +164,10 @@
       "region": "intl",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "访问即 302 到 /login"
     },
     {
@@ -133,7 +177,10 @@
       "region": "intl",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "需登录；Cloudflare"
     },
     {
@@ -143,7 +190,10 @@
       "region": "intl",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "GLM 系列，邮箱/Google 可注册"
     },
     {
@@ -153,7 +203,10 @@
       "region": "intl",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "需阿里账号"
     },
     {
@@ -163,7 +216,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "需登录（手机号/邮箱/微信）"
     },
     {
@@ -173,7 +229,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "需手机号登录"
     },
     {
@@ -183,7 +242,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "需登录（手机/抖音/微信）"
     },
     {
@@ -193,7 +255,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "原通义千问，域名已迁 qianwen.com"
     },
     {
@@ -203,7 +268,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "原文心一言，域名已迁 wenxin.baidu.com"
     },
     {
@@ -213,7 +281,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "需手机号/微信登录"
     },
     {
@@ -223,7 +294,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "接入混元 + DeepSeek"
     },
     {
@@ -233,7 +307,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "昆仑万维，需手机号"
     },
     {
@@ -243,7 +320,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "需手机号"
     },
     {
@@ -253,7 +333,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "域名已迁 yuewen.cn"
     },
     {
@@ -263,7 +346,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "对话入口在 minimaxi.com；hailuoai.com 已转视频"
     },
     {
@@ -273,7 +359,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "产品线收缩，可用性未核实"
     },
     {
@@ -283,7 +372,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "已并入日日新，独立入口可能失效"
     },
     {
@@ -293,7 +385,10 @@
       "region": "cn",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["发送", "Send"],
+      "sendNames": [
+        "发送",
+        "Send"
+      ],
       "notes": "现为体验平台"
     },
     {
@@ -303,7 +398,10 @@
       "region": "intl",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "强 Cloudflare 验证"
     },
     {
@@ -313,7 +411,10 @@
       "region": "intl",
       "loginRequired": true,
       "enabled": false,
-      "sendNames": ["Send", "发送"],
+      "sendNames": [
+        "Send",
+        "发送"
+      ],
       "notes": "需登录；本机 IP 直接 403"
     }
   ]
