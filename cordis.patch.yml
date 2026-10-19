@@ -1,0 +1,7 @@
+# dsh-plugin-love-letter — bundle patch layer
+#
+# 声明一个 Cordis loader 条目：把它当作 profile bundle 安装时，
+# 该条目会自动挂载，插件即注入 love_letter 工具。
+- insert:
+    - id: love-letter
+      name: 'dsh-plugin-love-letter'

@@ -1,0 +1,35 @@
+{
+  "name": "dsh-plugin-love-letter",
+  "version": "0.1.0",
+  "description": "最小可用的 DeepSeek Harness 工具插件：注册 love_letter 工具，按风格生成中文表白信（纯本地、无依赖）。A minimal DSH tool plugin that writes love letters.",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test --test-isolation=none tests/*.test.mjs",
+    "smoke": "node tests/smoke.mjs"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "tool",
+    "example"
+  ],
+  "license": "MIT"
+}
