@@ -4,7 +4,7 @@ import { writeFileSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { broadcast, extractAnswer, loadSites, renderSummary } from '../index.js'
+import { broadcast, extractAnswer, loadSites, renderSummary } from '../engine.mjs'
 
 /** 造一个假的控制通道：按 op 返回壳侧回执形状。 */
 function makeControlExec(script) {
