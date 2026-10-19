@@ -284,7 +284,8 @@ export async function broadcast(options) {
         try {
           const clicked = await evalPage(controlExec, session,
             `(function(){var el=document.querySelector(${JSON.stringify(sendSelector)});`
-            + `if(el&&!el.disabled){el.click();return JSON.stringify({ok:true});}`
+            + `var blocked=!el||el.disabled===true||el.getAttribute('aria-disabled')==='true'||el.classList.contains('disabled');`
+            + `if(!blocked){el.click();return JSON.stringify({ok:true});}`
             + `return JSON.stringify({ok:false,reason:el?'disabled':'no-button'});})()`, 6000)
           sent = clicked.ok === true
         } catch { /* 继续退路 */ }
@@ -309,6 +310,8 @@ export async function broadcast(options) {
       let stable = 0
       let lastText = ''
       let lastProbe = {}
+      let sentConfirmed = false
+      const pollStart = Date.now()
       const deadline = Date.now() + timeoutSec * 1000
       while (Date.now() < deadline) {
         await sleepFn(POLL_MS)
@@ -320,6 +323,22 @@ export async function broadcast(options) {
         else { stable = 0; previous = raw }
         lastText = raw
         if (lastProbe.generating === true) stable = 0
+
+        // 发送兜底：12 秒后若输入框里仍有内容，说明上一次没发出去——补一次 Enter。
+        // 只在有 inputSelector（能读到输入框）时做，避免盲重发导致双问。
+        if (!sentConfirmed && inputSelector !== '' && Date.now() - pollStart > 12000) {
+          sentConfirmed = true
+          try {
+            const still = await evalPage(controlExec, session,
+              `(function(){var el=document.querySelector(${JSON.stringify(inputSelector)});`
+              + `var v=el?(el.isContentEditable?el.innerText:(el.value||'')):'';`
+              + `return JSON.stringify({value:String(v)});})()`, 6000)
+            if (String(still.value ?? '').trim() !== '') {
+              await callOp(controlExec, session, 'browserInput', { kind: 'key', key: 'Enter', tabId, pageGeneration }, 10000)
+            }
+          } catch { /* 忽略 */ }
+        }
+
         if (stable >= STABLE_HITS && raw.trim() !== '') break
       }
 

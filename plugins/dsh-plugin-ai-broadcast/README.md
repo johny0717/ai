@@ -81,3 +81,24 @@ dsh plugin --profile web add /path/to/dsh-plugin-ai-broadcast
 ```bash
 node --test --test-isolation=none tests/*.test.mjs
 ```
+
+## 参考实现（2026-10-19 调研）
+
+同类开源项目不少，但没有一个能直接跑在「无 API key + 移动端 WebView」上（它们依赖扩展 API / Playwright / 桌面 Chromium）。本插件的设计借用了其中三条经验：
+
+| 项目 | 借用了什么 |
+| --- | --- |
+| [multi-ai-chat-desktop](https://github.com/TED-H-com/multi-ai-chat-desktop) | JSON 适配器 + 多信号结束判定（稳定文本 + 「仍在生成」负向信号）+ 验证码只检测不绕过 |
+| [llm-crosser](https://github.com/whackur/llm-crosser) | 声明式 `sites.json` 的思路：选择器/策略数据化，改站点不用改代码 |
+| [prometheus-ai-orchestrator](https://github.com/fibbersha-hub/prometheus-ai-orchestrator) | 发送成功的证据 = 输入框被清空；按钮 `disabled` / `aria-disabled` / `classList` 三重判定；禁止盲目重发 |
+
+API 路线（仅作对比）：[claude-council](https://github.com/hex/claude-council)、[llmswap](https://github.com/sreenathmmenon/llmswap)、[karpathy/llm-council](https://github.com/karpathy/llm-council)。
+
+### 已知的坑（调研汇总，插件已尽量规避）
+
+- Enter 在多数 React 站点不提交 → 本插件优先点按钮，失败再退回壳层 Enter
+- `contenteditable` 直接赋值不触发框架 → 走 `execCommand('insertText')` + `input` 事件
+- 后台标签的定时器会被节流 → 每站 `followTab` 后再操作
+- 单靠「静默 3 秒」会误判长思考 → 叠加「生成中」信号重置稳定计数
+- 页面被替换时重发会双发 → 本插件只在「输入框仍有内容」时补一次 Enter
+
