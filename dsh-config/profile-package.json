@@ -1,0 +1,27 @@
+{
+  "name": "dsh-profile-web",
+  "private": true,
+  "dependencies": {
+    "@napi-rs/canvas": "^1.0.8",
+    "@napi-rs/canvas-android-arm64": "1.0.8",
+    "dsh-mcp-skill-panel": "^0.5.3",
+    "dsh-memory-evolve": "github:csyangwen/dsh-memory-evolve",
+    "dsh-plugin-marketplace": "^0.3.3",
+    "dshmarket": "^1.45.1"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "dsh-memory-evolve",
+        "dshmarket",
+        "dsh-mcp-skill-panel",
+        "dsh-plugin-marketplace",
+        "@deepseek-ai/dsh-experimental-agent-team-profile",
+        "@deepseek-ai/dsh-experimental-auto-review",
+        "@deepseek-ai/dsh-experimental-inspector-profile"
+      ]
+    }
+  }
+}

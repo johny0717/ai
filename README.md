@@ -1,54 +1,22 @@
-# dsh-plugin-love-letter
+# ai
 
-一个**最小可用**的 [DeepSeek Harness](https://github.com/deepseek-ai/dsh) 工具插件示例：往会话里注册 `love_letter` 工具，按风格生成一封中文表白信。
+个人 AI 工作区：DSH 插件、提示词库、DSH 配置备份、笔记。全部为纯文本，可直接在网页端浏览与 diff。
 
-- 纯本地、零依赖、无网络请求
-- 注册一个模型可调用的工具（`ctx.tools.register`）
-- 卸载时自动注销（`ctx.effect`）
-- 附单元测试，`node --test` 直接跑
+## 目录
 
-## 它是怎么工作的
+| 目录 | 内容 |
+| --- | --- |
+| [`plugins/`](plugins/) | DeepSeek Harness 插件源码（可 `dsh plugin add` 安装） |
+| [`prompts/`](prompts/) | 提示词与角色扮演装置（《熵炉》系列、议会产物等） |
+| [`dsh-config/`](dsh-config/) | DSH profile 配置与技能库备份（换机/重装可恢复） |
+| [`notes/`](notes/) | 各类笔记 |
 
-```
-profile 的 cordis.patch.yml  ──insert──▶  插件包（dsh.bundle.patch 指向本包 cordis.patch.yml）
-                                              │
-                                              ▼
-                                        apply(ctx) 挂载
-                                              │
-                                              ▼
-                             ctx.tools.register(love_letter) ──▶ 模型可调用
-```
+## 约定
 
-## 安装到某个 profile
+- 一个主题一个目录，目录内自带 `README.md` 说明用法
+- 不提交任何密钥、token、私钥、个人证件信息
+- 大二进制文件（视频、APK、模型权重）不入库
 
-```bash
-# 1) 装进 profile（本地目录用 file: 或绝对路径）
-dsh plugin --profile web add /path/to/dsh-plugin-love-letter
+## 说明
 
-# 2) 挂载（把 insert 行追加到 profile 的 cordis.patch.yml）
-#    - insert:
-#        - id: love-letter
-#          name: 'dsh-plugin-love-letter'
-
-# 3) 重启 DSH，然后在会话里让模型调用 love_letter
-```
-
-## 工具参数
-
-| 参数 | 类型 | 说明 |
-| --- | --- | --- |
-| `to` | string | 收信人，默认「大肥鱼」 |
-| `from` | string | 署名，默认「一条还在学游泳的鱼」 |
-| `style` | `sweet` / `nerd` / `funny` | 风格，默认 `sweet` |
-| `seed` | number | 换一封信用的种子；不传则固定 |
-
-## 开发
-
-```bash
-node --test tests/*.test.mjs   # 单元测试
-node tests/smoke.mjs           # 打印三封信，肉眼验收
-```
-
-## License
-
-MIT
+本仓库内容按「个人可用」标准整理，未做通用化适配；`dsh-config/` 中的路径为本机 Android 设备路径，换设备恢复时需自行替换。
