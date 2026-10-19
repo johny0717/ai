@@ -112,11 +112,14 @@ async function waitForLoad(controlExec, session, tabId, timeoutMs) {
   const started = Date.now()
   while (Date.now() - started < timeoutMs) {
     const state = await callOp(controlExec, session, 'browserState', { tabId }, 6000)
-    if (state.loadState === 'complete') return true
+    // 壳侧 loadState 实测取值：loading / loaded / complete / error。
+    // 只认 complete 会必然超时（WebView 的 SPA 大多停在 loaded）——两者都算就绪。
+    if (state.loadState === 'complete' || state.loadState === 'loaded') return true
     if (state.loadState === 'error') return false
     await sleep(400)
   }
-  return false
+  // 软超时：页面可能长期停在 loading，但 DOM 已经可用。交给后续「找输入框」判定真实可用性。
+  return true
 }
 
 /**
@@ -233,11 +236,20 @@ export async function broadcast(options) {
         continue
       }
 
-      const snapshot = await callOp(controlExec, session, 'browserJs', { snapshot: true }, 15000)
-      const nodes = Array.isArray(snapshot.nodes) ? snapshot.nodes : []
-      const pageGeneration = typeof snapshot.pageGeneration === 'number' ? snapshot.pageGeneration : 0
-      const textbox = pickTextbox(nodes, site)
       const inputSelector = typeof site.inputSelector === 'string' && site.inputSelector !== '' ? site.inputSelector : ''
+      // 快照找输入框：SPA 水合可能比 loadState 慢，最多重取 5 次（每次 800ms）。
+      let snapshot = { nodes: [], pageGeneration: 0 }
+      let nodes = []
+      let pageGeneration = 0
+      let textbox
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        snapshot = await callOp(controlExec, session, 'browserJs', { snapshot: true }, 15000)
+        nodes = Array.isArray(snapshot.nodes) ? snapshot.nodes : []
+        pageGeneration = typeof snapshot.pageGeneration === 'number' ? snapshot.pageGeneration : 0
+        textbox = pickTextbox(nodes, site)
+        if (textbox !== undefined || inputSelector !== '') break
+        await sleepFn(800)
+      }
       if (textbox === undefined && inputSelector === '') {
         result.status = 'no-input'
         result.error = 'textbox-not-found'
@@ -291,15 +303,21 @@ export async function broadcast(options) {
         } catch { /* 继续退路 */ }
       }
       if (!sent) {
-        const sendButton = pickSendButton(nodes, site)
-        if (sendButton !== undefined) {
-          try {
+        // 输入后按钮才从 disabled 变可用——必须重新取一次快照，
+        // 否则会拿到输入前的旧禁用态，被过滤掉后误退到 Enter（Duck.ai 的 Enter 不提交）。
+        try {
+          await sleepFn(300)
+          const afterType = await callOp(controlExec, session, 'browserJs', { snapshot: true }, 15000)
+          const nodesAfter = Array.isArray(afterType.nodes) ? afterType.nodes : []
+          const sendButton = pickSendButton(nodesAfter, site)
+          if (sendButton !== undefined) {
             await callOp(controlExec, session, 'browserInput', {
-              kind: 'tap', ref: sendButton.ref, tabId, pageGeneration,
+              kind: 'tap', ref: sendButton.ref, tabId,
+              pageGeneration: typeof afterType.pageGeneration === 'number' ? afterType.pageGeneration : pageGeneration,
             }, 15000)
             sent = true
-          } catch { /* 继续退路 */ }
-        }
+          }
+        } catch { /* 退到 Enter */ }
       }
       if (!sent) {
         await callOp(controlExec, session, 'browserInput', { kind: 'key', key: 'Enter', tabId, pageGeneration }, 10000)
